@@ -1,0 +1,8 @@
+Model,MSE_Before,MAE_Before,R2_Before
+Linear Regression,112.899985,5.443086,-0.153938
+Ridge Regression,65.771192,5.684945,0.32776
+Lasso Regression,93.841687,7.697549,0.040855
+Decision Tree Regression,0.4375,0.06125,0.995528
+Random Forest Regression,0.298365,0.098646,0.99695
+SVR Regression,186.430288,11.422319,-0.905482
+KNN Regression,32.552125,3.477375,0.667289

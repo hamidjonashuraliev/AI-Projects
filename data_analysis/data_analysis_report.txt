@@ -1,0 +1,11 @@
+
+Data Analysis Report
+--------------------
+Target: health_score
+Features: serving_size, calories, carbs_g, fat_g, protein_g, saturated_fat_g, fiber_g, sugar_g, sodium_mg, cholesterol_mg, calcium_mg, iron_mg, vitamin_c_mg, food_category, serving_unit, food_type, data_type_Branded, data_type_Foundation, data_type_SR Legacy
+Important Insights:
+- Target 'health_score' continuous va regression uchun mos
+- Numeric features tarqalishi turlicha, ba'zilarida outlierlar mavjud
+- Heatmap orqali 'calories', 'fat_g', 'sugar_g', 'protein_g' kabi featurelar 'health_score' bilan sezilarli bogliq
+- Kategorik kodlangan ustunlar oldindan numeric, modelga bevosita qoshish mumkin
+- Datasetda missing values yo'q, 40,000 qator va 21 ustun mavjud
