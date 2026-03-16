@@ -1,4 +1,4 @@
-Model,MSE_Before,MAE_Before,R2_Before
+Model,MSE_baseline,MAE_baseline,R2_baseline
 Linear Regression,112.899985,5.443086,-0.153938
 Ridge Regression,65.771192,5.684945,0.32776
 Lasso Regression,93.841687,7.697549,0.040855

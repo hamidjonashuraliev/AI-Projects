@@ -1,0 +1,8 @@
+Model,R2_Baseline,R2_Improvement
+Linear Regression,-0.153938,-2.512673
+Ridge Regression,0.32776,0.35441
+Lasso Regression,0.040855,0.040855
+Decision Tree Regression,0.995528,0.994283
+Random Forest Regression,0.99695,0.996698
+SVR Regression,-0.905482,-0.670916
+KNN Regression,0.667289,0.677336

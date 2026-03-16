@@ -1,4 +1,4 @@
-Model,MSE_After,MAE_After,R2_After
+Model,MSE_improvement,MAE_improvement,R2_improvement
 Linear Regression,343.676067,5.467064,-2.512673
 Ridge Regression,63.163779,5.575496,0.35441
 Lasso Regression,93.841687,7.697549,0.040855

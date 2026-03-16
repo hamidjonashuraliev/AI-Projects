@@ -1,4 +1,4 @@
-Model,MSE_Before,MAE_Before,R2_Before,MSE_After,MAE_After,R2_After
+Model,MSE_baseline,MAE_baseline,R2_baseline,MSE_improvement,MAE_improvement,R2_improvement
 Decision Tree Regression,0.4375,0.06125,0.995528,0.559375,0.074375,0.994283
 KNN Regression,32.552125,3.477375,0.667289,31.569125,3.445625,0.677336
 Lasso Regression,93.841687,7.697549,0.040855,93.841687,7.697549,0.040855
