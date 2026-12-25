@@ -8,4 +8,4 @@ Important Insights:
 - Numeric features tarqalishi turlicha, ba'zilarida outlierlar mavjud
 - Heatmap orqali 'calories', 'fat_g', 'sugar_g', 'protein_g' kabi featurelar 'health_score' bilan sezilarli bogliq
 - Kategorik kodlangan ustunlar oldindan numeric, modelga bevosita qoshish mumkin
-- Datasetda missing values yo'q, 40,000 qator va 21 ustun mavjud
+- Datasetda missing values yo'q, 34,971 qator va 21 ustun mavjud

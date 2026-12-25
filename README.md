@@ -11,17 +11,18 @@ Most people can read a nutrition label, but it is hard to turn calories, fat, su
 ## Dataset
 
 - **Source:** USDA FoodData Central (comprehensive foods export), `comprehensive_foods_usda (1).csv`
-- **Size:** 40,000 food products, 24 columns
+- **Size:** 40,000 food products, 24 columns (34,971 rows after removing duplicates)
 - **Target:** `health_score` (20 to 75 in this dataset, in steps of 5)
 - **Main features:** serving size, calories, carbs, fat, saturated fat, protein, fiber, sugar, sodium, cholesterol, calcium, iron, vitamin C, food category, food type, data type
 
 ## Pipeline
 
-1. **Cleaning** - dropped ID and free-text columns (`fdc_id`, `food_name`, `brand_*`, `ingredients`); filled missing numbers with the mean and missing categories with the mode.
-2. **Encoding and scaling** - one-hot encoding for `data_type`, label encoding for the other categorical columns, Min-Max scaling (reusable `DataPreprocessing` class).
-3. **EDA** - target distribution, correlation heatmap, outlier boxplots, category counts (plots are in the notebook, a short text report is in `data_analysis/`).
-4. **Modeling** - 80/20 train/test split, 7 regression models compared.
-5. **Feature engineering** - calorie density, protein/fat/carb ratios, sugar-to-fiber ratio, total micronutrients, saturated-fat ratio, all calculated from the Min-Max scaled columns, so they are relative indicators and not real units. The same 7 models were then trained again with these extra features. Correlation filtering, RFE and log transforms were also explored in the notebook, but they are not used in the final models.
+1. **Cleaning** - dropped ID and free-text columns (`fdc_id`, `food_name`, `brand_*`, `ingredients`) and removed 5,029 duplicate rows, so identical rows cannot be in both train and test.
+2. **Split** - 80/20 train/test split, done before any statistics are calculated.
+3. **Imputing, encoding and scaling** - missing numbers filled with the mean and missing categories with the mode, one-hot encoding for `data_type`, label encoding for the other categorical columns, Min-Max scaling. Means, modes and min/max values are learned from the training rows only (reusable `DataPreprocessing` class).
+4. **EDA** - target distribution, correlation heatmap, outlier boxplots, category counts (plots are in the notebook, a short text report is in `data_analysis/`).
+5. **Modeling** - 7 regression models compared.
+6. **Feature engineering** - calorie density, protein/fat/carb ratios, sugar-to-fiber ratio, total micronutrients, saturated-fat ratio, calculated from the original (unscaled) values. The same 7 models were then trained again with these extra features. Correlation filtering, RFE and log transforms were also explored in the notebook, but they are not used in the final models.
 
 ## Results
 
@@ -29,25 +30,25 @@ Baseline models, on the 20% test set:
 
 | Model | R² | MSE | MAE |
 |---|---|---|---|
-| **Random Forest** | **0.997** | **0.30** | 0.10 |
-| Decision Tree | 0.996 | 0.44 | **0.06** |
-| KNN (k=5) | 0.667 | 32.55 | 3.48 |
-| Ridge | 0.328 | 65.77 | 5.68 |
-| Lasso | 0.041 | 93.84 | 7.70 |
-| Linear Regression | -0.154 | 112.90 | 5.44 |
-| SVR (RBF) | -0.905 | 186.43 | 11.42 |
+| **Random Forest** | **0.996** | **0.40** | 0.11 |
+| Decision Tree | 0.996 | 0.45 | **0.06** |
+| KNN (k=5) | 0.656 | 34.19 | 3.83 |
+| Lasso | 0.125 | 87.09 | 7.42 |
+| Ridge | -0.042 | 103.65 | 5.63 |
+| Linear Regression | -0.236 | 122.96 | 5.53 |
+| SVR (RBF) | -0.757 | 174.83 | 11.12 |
 
 R² before and after feature engineering:
 
 | Model | Baseline | With new features |
 |---|---|---|
-| Random Forest | 0.997 | 0.997 |
-| Decision Tree | 0.996 | 0.994 |
-| KNN (k=5) | 0.667 | 0.677 |
-| Ridge | 0.328 | 0.354 |
-| Lasso | 0.041 | 0.041 |
-| Linear Regression | -0.154 | -2.513 |
-| SVR (RBF) | -0.905 | -0.671 |
+| Random Forest | 0.996 | 0.996 |
+| Decision Tree | 0.996 | 0.995 |
+| KNN (k=5) | 0.656 | 0.655 |
+| Lasso | 0.125 | 0.125 |
+| Ridge | -0.042 | -0.175 |
+| Linear Regression | -0.236 | -3.053 |
+| SVR (RBF) | -0.757 | -0.408 |
 
 ![R² comparison](project_results/r2_comparison.png)
 
@@ -56,15 +57,12 @@ Full results: `Based algorihms results/` (baseline, CSV and Excel) and `project_
 **Key takeaways**
 
 - Tree-based models capture the relationship almost perfectly, while linear models fail. This suggests `health_score` is a non-linear, rule-like function of the nutrients (thresholds such as "sugar above X lowers the score").
-- The new features helped KNN, Ridge and SVR a little, but did not improve the best models.
+- The new features did not improve the best models. Only SVR gained from them, and it is still worse than predicting the average.
 - The most important features for Random Forest are sugar, fiber, sodium, saturated fat and protein.
 - SVR stopped at the 10,000-iteration limit before converging, which likely explains its poor score.
 
 ## Next steps
 
-- Remove duplicate rows before the split: about 5,000 rows are identical once names, brands and ingredients are dropped, so some test rows also appear in training and the scores may be too optimistic.
-- Calculate the ratio features from the original values, before scaling.
-- Fit the scaler on the training set only (scaling is currently done before the split).
 - Use cross-validation and tune Random Forest / try Gradient Boosting (XGBoost, LightGBM).
 - Explain individual predictions with SHAP.
 - Wrap the best model in a small web app or API: enter nutrition facts, get a health score.
@@ -74,7 +72,7 @@ Full results: `Based algorihms results/` (baseline, CSV and Excel) and `project_
 ```
 exem_project.ipynb              # full notebook: preprocessing, EDA, models, feature engineering
 comprehensive_foods_usda (1).csv
-data_preprocessed/preprocessed/ # R² summary table (preprocessed.csv)
+data_preprocessed/preprocessed/ # cleaned, scaled dataset
 data_analysis/                  # short EDA text report
 Based algorihms results/        # baseline results (CSV, Excel)
 project_results/                # baseline vs. new features (CSV, charts)
@@ -83,16 +81,11 @@ project_results/                # baseline vs. new features (CSV, charts)
 ## How to run
 
 ```bash
-pip install "pandas<3" numpy scikit-learn matplotlib seaborn plotly openpyxl jupyter
+pip install pandas numpy scikit-learn matplotlib seaborn plotly openpyxl jupyter
 jupyter notebook exem_project.ipynb
 ```
 
-The notebook needs pandas 2.x: its missing-value step does not work in pandas 3.
-
-When you run it, the notebook:
-
-- saves the baseline results to a new folder, `based_algorithms_results/` (the saved copy in this repo is in `Based algorihms results/`);
-- overwrites `data_preprocessed/preprocessed/preprocessed.csv` with the cleaned dataset. To get the R² summary back, run `git restore data_preprocessed`.
+The notebook works with pandas 2 and 3. Running it regenerates the cleaned dataset, the result tables and the charts in this repo.
 
 ## Tech stack
 
