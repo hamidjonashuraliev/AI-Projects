@@ -21,7 +21,7 @@ Most people can read a nutrition label, but it is hard to turn calories, fat, su
 2. **Encoding and scaling** - one-hot encoding for `data_type`, label encoding for the other categorical columns, Min-Max scaling (reusable `DataPreprocessing` class).
 3. **EDA** - target distribution, correlation heatmap, outlier boxplots, category counts (plots are in the notebook, a short text report is in `data_analysis/`).
 4. **Modeling** - 80/20 train/test split, 7 regression models compared.
-5. **Feature engineering** - calorie density, protein/fat/carb ratios, sugar-to-fiber ratio, total micronutrients, saturated-fat ratio. The same 7 models were then trained again with these extra features. Correlation filtering, RFE and log transforms were also explored in the notebook, but they are not used in the final models.
+5. **Feature engineering** - calorie density, protein/fat/carb ratios, sugar-to-fiber ratio, total micronutrients, saturated-fat ratio, all calculated from the Min-Max scaled columns, so they are relative indicators and not real units. The same 7 models were then trained again with these extra features. Correlation filtering, RFE and log transforms were also explored in the notebook, but they are not used in the final models.
 
 ## Results
 
@@ -63,6 +63,7 @@ Full results: `Based algorihms results/` (baseline, CSV and Excel) and `project_
 ## Next steps
 
 - Remove duplicate rows before the split: about 5,000 rows are identical once names, brands and ingredients are dropped, so some test rows also appear in training and the scores may be too optimistic.
+- Calculate the ratio features from the original values, before scaling.
 - Fit the scaler on the training set only (scaling is currently done before the split).
 - Use cross-validation and tune Random Forest / try Gradient Boosting (XGBoost, LightGBM).
 - Explain individual predictions with SHAP.
@@ -73,7 +74,7 @@ Full results: `Based algorihms results/` (baseline, CSV and Excel) and `project_
 ```
 exem_project.ipynb              # full notebook: preprocessing, EDA, models, feature engineering
 comprehensive_foods_usda (1).csv
-data_preprocessed/preprocessed/ # R² summary table (running the notebook writes the cleaned dataset here)
+data_preprocessed/preprocessed/ # R² summary table (preprocessed.csv)
 data_analysis/                  # short EDA text report
 Based algorihms results/        # baseline results (CSV, Excel)
 project_results/                # baseline vs. new features (CSV, charts)
@@ -87,6 +88,11 @@ jupyter notebook exem_project.ipynb
 ```
 
 The notebook needs pandas 2.x: its missing-value step does not work in pandas 3.
+
+When you run it, the notebook:
+
+- saves the baseline results to a new folder, `based_algorithms_results/` (the saved copy in this repo is in `Based algorihms results/`);
+- overwrites `data_preprocessed/preprocessed/preprocessed.csv` with the cleaned dataset. To get the R² summary back, run `git restore data_preprocessed`.
 
 ## Tech stack
 
